@@ -1,0 +1,57 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-primary: #C2410C;
+  --color-primary-hover: #9A3412;
+  --color-primary-light: #FEF3C7;
+  --color-secondary: #F59E0B;
+  --color-success: #065F46;
+  --color-warning: #92400E;
+  --color-error: #991B1B;
+  --color-bg: #FFFBEB;
+  --color-surface: #FFFFFF;
+  --color-tinted: #FEF3C7;
+  --color-text: #292524;
+  --color-text-muted: #57534E;
+  --color-border: #E7E5E4;
+}
+
+[data-theme='dark'] {
+  --color-primary: #C2410C;
+  --color-primary-hover: #9A3412;
+  --color-primary-light: #3F3A36;
+  --color-secondary: #FBBF24;
+  --color-link: #FB923C;
+  --color-success: #6EE7B7;
+  --color-warning: #FCD34D;
+  --color-error: #FCA5A5;
+  --color-bg: #1C1917;
+  --color-surface: #292524;
+  --color-tinted: #3F3A36;
+  --color-text: #FAFAF9;
+  --color-text-muted: #A8A29E;
+  --color-border: #44403C;
+}
+
+@layer utilities {
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .glass-card {
+    @apply bg-white/95 dark:bg-[#292524]/95 backdrop-blur-sm border border-[#E7E5E4] dark:border-[#44403C] shadow-sm;
+  }
+}
+
+/* Accessibility: Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
