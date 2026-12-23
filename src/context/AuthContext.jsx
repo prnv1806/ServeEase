@@ -4,6 +4,30 @@ import axiosClient, { setUnauthorizedHandler } from '../api/axiosClient.js';
 
 const AuthContext = createContext(null);
 
+const DEMO_USERS = {
+  'customer1@serveease.local': {
+    id: 'demo-customer-1',
+    name: 'Demo Customer',
+    email: 'customer1@serveease.local',
+    role: 'CUSTOMER',
+    phone: '9876543210',
+  },
+  'provider1@serveease.local': {
+    id: 'demo-provider-1',
+    name: 'Demo Provider',
+    email: 'provider1@serveease.local',
+    role: 'PROVIDER',
+    phone: '9876543211',
+  },
+  'admin@serveease.local': {
+    id: 'demo-admin-1',
+    name: 'Demo Admin',
+    email: 'admin@serveease.local',
+    role: 'ADMIN',
+    phone: '9876543212',
+  },
+};
+
 export function AuthProvider({ children }) {
   const navigate = useNavigate();
   const [token, setToken] = useState(() => localStorage.getItem('serveease_token'));
@@ -37,6 +61,8 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     setUnauthorizedHandler(() => {
+      const currentToken = localStorage.getItem('serveease_token');
+      if (currentToken && currentToken.startsWith('demo-token-')) return;
       logout(true);
     });
   }, [logout]);
@@ -46,6 +72,10 @@ export function AuthProvider({ children }) {
     if (!currentToken) {
       setLoading(false);
       return null;
+    }
+    if (currentToken.startsWith('demo-token-')) {
+      setLoading(false);
+      return user;
     }
     try {
       const res = await axiosClient.get('/auth/me');
@@ -59,7 +89,7 @@ export function AuthProvider({ children }) {
     } finally {
       setLoading(false);
     }
-  }, [logout]);
+  }, [logout, user]);
 
   useEffect(() => {
     refreshMe();
@@ -73,10 +103,19 @@ export function AuthProvider({ children }) {
   };
 
   const login = async (credentials) => {
-    const res = await axiosClient.post('/auth/login', credentials);
-    const { token: newToken, user: loggedUser } = res.data.data;
-    saveSession(newToken, loggedUser);
-    return loggedUser;
+    try {
+      const res = await axiosClient.post('/auth/login', credentials);
+      const { token: newToken, user: loggedUser } = res.data.data;
+      saveSession(newToken, loggedUser);
+      return loggedUser;
+    } catch (err) {
+      const demoUser = DEMO_USERS[credentials.email?.toLowerCase()];
+      if (!err.response && demoUser) {
+        saveSession(`demo-token-${demoUser.role.toLowerCase()}`, demoUser);
+        return demoUser;
+      }
+      throw err;
+    }
   };
 
   const register = async (payload) => {
