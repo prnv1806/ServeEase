@@ -1,5 +1,9 @@
 # ServeEase — Local Service Booking Platform
 
+## Quick Links
+- **Full-Stack App (Latest):** `main` branch (`client/` + `server/`)
+- **Frontend-Only Version:** [View `frontend-only` branch](https://github.com/prnv1806/ServeEase/tree/frontend-only)
+
 **Discover • Book • Track • Review**
 
 ServeEase is a full-stack local home-service booking platform connecting customers with verified local professionals (**Electricians**, **Plumbers**, **Cleaners**, and **Appliance Technicians**). It enforces fixed time slots, PostgreSQL concurrency-safe booking acceptance, a strict booking state machine with timestamped history, in-app notifications, single-review-per-booking integrity, and role-based dashboards for Customers, Providers, and Admins.
