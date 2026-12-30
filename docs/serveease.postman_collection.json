@@ -1,0 +1,425 @@
+{
+  "info": {
+    "name": "ServeEase API",
+    "_postman_id": "8e4f9a3a-5b7a-4b4e-9c11-2a3b4c5d6e7f",
+    "description": "ServeEase — Local Service Booking Platform REST API (Express + Prisma + PostgreSQL)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api", "type": "string" },
+    { "key": "token", "value": "", "type": "string" },
+    { "key": "providerId", "value": "", "type": "string" },
+    { "key": "serviceId", "value": "", "type": "string" },
+    { "key": "slotId", "value": "", "type": "string" },
+    { "key": "bookingId", "value": "", "type": "string" },
+    { "key": "categoryId", "value": "", "type": "string" },
+    { "key": "notificationId", "value": "", "type": "string" },
+    { "key": "complaintId", "value": "", "type": "string" },
+    { "key": "userId", "value": "", "type": "string" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+  },
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "API Health Check",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/health"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register Customer",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Rohan Verma\",\n  \"email\": \"rohan@example.com\",\n  \"password\": \"Password123!\",\n  \"phone\": \"+91-9876500001\",\n  \"role\": \"CUSTOMER\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        },
+        {
+          "name": "Register Provider",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Anil Sharma\",\n  \"email\": \"anil.pro@example.com\",\n  \"password\": \"Password123!\",\n  \"phone\": \"+91-9876500002\",\n  \"role\": \"PROVIDER\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        },
+        {
+          "name": "Login",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"customer1@serveease.local\",\n  \"password\": \"Password123!\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Get Current User (Me)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Public Discovery",
+      "item": [
+        {
+          "name": "List Active Categories",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/categories"
+          }
+        },
+        {
+          "name": "Search Approved Providers",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/providers?area=Indiranagar&maxPrice=1000&minRating=0&page=1&limit=9",
+              "host": ["{{baseUrl}}"],
+              "path": ["providers"],
+              "query": [
+                { "key": "area", "value": "Indiranagar" },
+                { "key": "maxPrice", "value": "1000" },
+                { "key": "minRating", "value": "0" },
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "9" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Approved Provider Detail",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/providers/{{providerId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Provider Management",
+      "item": [
+        {
+          "name": "Get Own Provider Profile",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/provider/profile"
+          }
+        },
+        {
+          "name": "Update Own Provider Profile",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bio\": \"Certified technician with 8 years of residential service experience.\",\n  \"experienceYears\": 8,\n  \"serviceAreas\": [\"Indiranagar\", \"Koramangala\"]\n}"
+            },
+            "url": "{{baseUrl}}/provider/profile"
+          }
+        },
+        {
+          "name": "List Own Services",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/provider/services"
+          }
+        },
+        {
+          "name": "Create Service",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoryId\": \"{{categoryId}}\",\n  \"title\": \"Switchboard Repair\",\n  \"description\": \"Inspect and replace faulty modular switches and sockets.\",\n  \"price\": 399,\n  \"durationMinutes\": 60\n}"
+            },
+            "url": "{{baseUrl}}/provider/services"
+          }
+        },
+        {
+          "name": "Update Service",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": 449,\n  \"isActive\": true\n}"
+            },
+            "url": "{{baseUrl}}/provider/services/{{serviceId}}"
+          }
+        },
+        {
+          "name": "Soft-Delete Service",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/provider/services/{{serviceId}}"
+          }
+        },
+        {
+          "name": "List Own Slots",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/provider/slots"
+          }
+        },
+        {
+          "name": "Create Availability Slot",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"slotDate\": \"2026-12-25\",\n  \"startTime\": \"10:00\",\n  \"endTime\": \"11:00\"\n}"
+            },
+            "url": "{{baseUrl}}/provider/slots"
+          }
+        },
+        {
+          "name": "Delete Unbooked Slot",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/provider/slots/{{slotId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bookings & Lifecycle",
+      "item": [
+        {
+          "name": "Create Booking (Customer)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"providerId\": \"{{providerId}}\",\n  \"serviceId\": \"{{serviceId}}\",\n  \"slotId\": \"{{slotId}}\",\n  \"serviceAddress\": \"Flat 302, Palm Grove, 12th Main Indiranagar, Bengaluru\",\n  \"notes\": \"Please call 10 mins before arrival.\"\n}"
+            },
+            "url": "{{baseUrl}}/bookings"
+          }
+        },
+        {
+          "name": "List My Bookings",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/bookings?page=1&limit=10"
+          }
+        },
+        {
+          "name": "Get Booking Details & Timeline",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/bookings/{{bookingId}}"
+          }
+        },
+        {
+          "name": "Update Booking Status (Accept / Start / Complete / Reject / Cancel)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"ACCEPTED\",\n  \"reason\": \"Confirmed for requested slot\"\n}"
+            },
+            "url": "{{baseUrl}}/bookings/{{bookingId}}/status"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reviews, Notifications & Complaints",
+      "item": [
+        {
+          "name": "Submit Review (Customer)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bookingId\": \"{{bookingId}}\",\n  \"rating\": 5,\n  \"comment\": \"Punctual and clean work!\"\n}"
+            },
+            "url": "{{baseUrl}}/reviews"
+          }
+        },
+        {
+          "name": "List Notifications",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/notifications"
+          }
+        },
+        {
+          "name": "Mark Notification Read",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/notifications/{{notificationId}}/read"
+          }
+        },
+        {
+          "name": "Mark All Notifications Read",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/notifications/read-all"
+          }
+        },
+        {
+          "name": "File Complaint (Customer)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bookingId\": \"{{bookingId}}\",\n  \"subject\": \"Late arrival\",\n  \"description\": \"Provider arrived 30 minutes past the scheduled time window.\"\n}"
+            },
+            "url": "{{baseUrl}}/complaints"
+          }
+        },
+        {
+          "name": "List My Complaints",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/complaints/my"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "Platform Stats",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/stats"
+          }
+        },
+        {
+          "name": "List Providers (Filterable by Approval Status)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/providers?approval_status=PENDING"
+          }
+        },
+        {
+          "name": "Approve or Reject Provider",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"approvalStatus\": \"APPROVED\",\n  \"approvalNote\": \"Background and license verified.\"\n}"
+            },
+            "url": "{{baseUrl}}/admin/providers/{{providerId}}/approval"
+          }
+        },
+        {
+          "name": "List All Categories (Admin)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/categories"
+          }
+        },
+        {
+          "name": "Create Category",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Carpenter\",\n  \"description\": \"Door repair, custom shelving, and furniture assembly.\"\n}"
+            },
+            "url": "{{baseUrl}}/admin/categories"
+          }
+        },
+        {
+          "name": "Update Category",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isActive\": true\n}"
+            },
+            "url": "{{baseUrl}}/admin/categories/{{categoryId}}"
+          }
+        },
+        {
+          "name": "List Users",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/users?page=1&limit=15"
+          }
+        },
+        {
+          "name": "Toggle User Active Status",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isActive\": false\n}"
+            },
+            "url": "{{baseUrl}}/admin/users/{{userId}}/status"
+          }
+        },
+        {
+          "name": "Monitor All Bookings",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/bookings?page=1&limit=15"
+          }
+        },
+        {
+          "name": "List Complaints",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/complaints?status=OPEN"
+          }
+        },
+        {
+          "name": "Resolve Complaint",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"RESOLVED\",\n  \"adminResolution\": \"Reviewed with provider and issued warning for punctuality.\"\n}"
+            },
+            "url": "{{baseUrl}}/admin/complaints/{{complaintId}}"
+          }
+        }
+      ]
+    }
+  ]
+}
