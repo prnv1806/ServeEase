@@ -5,12 +5,14 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { toast } from 'sonner';
-import { AlertTriangle, Calendar, Clock, MapPin, Star } from 'lucide-react';
+import { AlertTriangle, Calendar, Clock, MapPin, MessageCircle, Navigation, Star } from 'lucide-react';
 import axiosClient, { getApiErrorMessage } from '../../api/axiosClient.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import TransitionWrapper from '../../components/TransitionWrapper.jsx';
 import StatusBadge from '../../components/StatusBadge.jsx';
 import BookingTimeline from '../../components/BookingTimeline.jsx';
+import BookingChatModal from '../../components/BookingChatModal.jsx';
+import LiveTrackingModal from '../../components/LiveTrackingModal.jsx';
 import Avatar from '../../components/ui/Avatar.jsx';
 import Button from '../../components/ui/Button.jsx';
 import DataTable from '../../components/ui/DataTable.jsx';
@@ -29,6 +31,8 @@ export default function ProviderDashboardPage() {
 
   const [cancelTarget, setCancelTarget] = useState(null);
   const [timelineBookingId, setTimelineBookingId] = useState(null);
+  const [chatTarget, setChatTarget] = useState(null);
+  const [trackTarget, setTrackTarget] = useState(null);
 
   const { data: bookings = [], isLoading, error } = useQuery({
     queryKey: ['provider-bookings'],
@@ -328,6 +332,14 @@ export default function ProviderDashboardPage() {
                     <Button size="sm" variant="outline" onClick={() => setTimelineBookingId(b.id)}>
                       Timeline
                     </Button>
+                    <Button size="sm" variant="secondary" onClick={() => setChatTarget(b)}>
+                      <MessageCircle className="w-3.5 h-3.5" />
+                      Chat
+                    </Button>
+                    <Button size="sm" onClick={() => setTrackTarget(b)}>
+                      <Navigation className="w-3.5 h-3.5" />
+                      Start Live Sharing
+                    </Button>
                     {b.status === 'ACCEPTED' && (
                       <>
                         <Button
@@ -415,6 +427,19 @@ export default function ProviderDashboardPage() {
           )}
         </SheetContent>
       </Dialog>
+
+      <BookingChatModal
+        open={Boolean(chatTarget)}
+        onOpenChange={(o) => !o && setChatTarget(null)}
+        booking={chatTarget}
+      />
+
+      <LiveTrackingModal
+        open={Boolean(trackTarget)}
+        onOpenChange={(o) => !o && setTrackTarget(null)}
+        booking={trackTarget}
+        mode="provider"
+      />
     </TransitionWrapper>
   );
 }

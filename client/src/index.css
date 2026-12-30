@@ -44,6 +44,11 @@
   }
 }
 
+/* Smooth marker animation for real-time provider tracking */
+.leaflet-marker-icon.serveease-provider-pin {
+  transition: transform 0.9s linear;
+}
+
 /* Accessibility: Reduced motion support */
 @media (prefers-reduced-motion: reduce) {
   *,

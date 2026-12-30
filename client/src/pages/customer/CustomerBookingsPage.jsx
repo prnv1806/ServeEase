@@ -5,11 +5,22 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { toast } from 'sonner';
-import { Calendar, CalendarCheck, Clock, MapPin, MessageSquareWarning, Star } from 'lucide-react';
+import {
+  Calendar,
+  CalendarCheck,
+  Clock,
+  MapPin,
+  MessageCircle,
+  MessageSquareWarning,
+  Navigation,
+  Star,
+} from 'lucide-react';
 import axiosClient, { getApiErrorMessage } from '../../api/axiosClient.js';
 import TransitionWrapper from '../../components/TransitionWrapper.jsx';
 import StatusBadge from '../../components/StatusBadge.jsx';
 import BookingTimeline from '../../components/BookingTimeline.jsx';
+import BookingChatModal from '../../components/BookingChatModal.jsx';
+import LiveTrackingModal from '../../components/LiveTrackingModal.jsx';
 import Avatar from '../../components/ui/Avatar.jsx';
 import Button from '../../components/ui/Button.jsx';
 import { Dialog, DialogContent, SheetContent } from '../../components/ui/Dialog.jsx';
@@ -37,6 +48,8 @@ export default function CustomerBookingsPage() {
   const [timelineBookingId, setTimelineBookingId] = useState(null);
   const [reviewTarget, setReviewTarget] = useState(null);
   const [complaintTarget, setComplaintTarget] = useState(null);
+  const [chatTarget, setChatTarget] = useState(null);
+  const [trackTarget, setTrackTarget] = useState(null);
 
   const { data: bookings = [], isLoading, error } = useQuery({
     queryKey: ['customer-bookings'],
@@ -240,6 +253,20 @@ export default function CustomerBookingsPage() {
                   View Timeline
                 </Button>
 
+                {['REQUESTED', 'ACCEPTED', 'IN_PROGRESS'].includes(b.status) && (
+                  <Button variant="secondary" size="sm" onClick={() => setChatTarget(b)}>
+                    <MessageCircle className="w-3.5 h-3.5" />
+                    Chat
+                  </Button>
+                )}
+
+                {['ACCEPTED', 'IN_PROGRESS'].includes(b.status) && (
+                  <Button size="sm" onClick={() => setTrackTarget(b)}>
+                    <Navigation className="w-3.5 h-3.5" />
+                    Track Live
+                  </Button>
+                )}
+
                 {['REQUESTED', 'ACCEPTED'].includes(b.status) && (
                   <Button
                     variant="dangerOutline"
@@ -398,6 +425,19 @@ export default function CustomerBookingsPage() {
           </form>
         </DialogContent>
       </Dialog>
+
+      <BookingChatModal
+        open={Boolean(chatTarget)}
+        onOpenChange={(o) => !o && setChatTarget(null)}
+        booking={chatTarget}
+      />
+
+      <LiveTrackingModal
+        open={Boolean(trackTarget)}
+        onOpenChange={(o) => !o && setTrackTarget(null)}
+        booking={trackTarget}
+        mode="customer"
+      />
     </TransitionWrapper>
   );
 }

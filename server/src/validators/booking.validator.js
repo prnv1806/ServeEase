@@ -14,3 +14,11 @@ export const updateBookingStatusSchema = z.object({
   }),
   reason: z.string().trim().max(500).optional(),
 });
+
+export const createMessageSchema = z.object({
+  content: z
+    .string()
+    .trim()
+    .min(1, 'Message cannot be empty.')
+    .max(2000, 'Message cannot exceed 2000 characters.'),
+});

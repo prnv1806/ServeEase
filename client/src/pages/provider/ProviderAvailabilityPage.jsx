@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { addDays, format } from 'date-fns';
 import { toast } from 'sonner';
-import { Calendar, CalendarPlus, Clock, Plus, Trash2 } from 'lucide-react';
+import { Calendar, CalendarPlus, Clock, MessageCircle, Plus, Trash2 } from 'lucide-react';
 import axiosClient, { getApiErrorMessage } from '../../api/axiosClient.js';
 import TransitionWrapper from '../../components/TransitionWrapper.jsx';
+import BookingChatModal from '../../components/BookingChatModal.jsx';
 import Button from '../../components/ui/Button.jsx';
 import SlotPicker from '../../components/ui/SlotPicker.jsx';
 import { Dialog, DialogContent } from '../../components/ui/Dialog.jsx';
@@ -31,11 +32,27 @@ export default function ProviderAvailabilityPage() {
   const [bulkStartDate, setBulkStartDate] = useState(tomorrow);
   const [bulkDays, setBulkDays] = useState(3);
   const [selectedWindows, setSelectedWindows] = useState(['09:00', '11:00', '16:00']);
+  const [chatTarget, setChatTarget] = useState(null);
 
   const { data: slots = [], isLoading, error } = useQuery({
     queryKey: ['provider-slots'],
     queryFn: async () => (await axiosClient.get('/provider/slots')).data.data || [],
   });
+
+  const { data: bookings = [] } = useQuery({
+    queryKey: ['provider-bookings'],
+    queryFn: async () => (await axiosClient.get('/bookings', { params: { limit: 50 } })).data.data || [],
+  });
+
+  const activeBookingBySlotId = useMemo(() => {
+    const map = {};
+    for (const b of bookings) {
+      if (b.slotId && ['REQUESTED', 'ACCEPTED', 'IN_PROGRESS'].includes(b.status)) {
+        map[b.slotId] = b;
+      }
+    }
+    return map;
+  }, [bookings]);
 
   const createMutation = useMutation({
     mutationFn: (payload) => axiosClient.post('/provider/slots', payload),
@@ -175,45 +192,58 @@ export default function ProviderAvailabilityPage() {
           </div>
 
           <div className="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3 content-start">
-            {slots.map((slot) => (
-              <div
-                key={slot.id}
-                className="glass-card rounded-xl p-4 flex items-center justify-between"
-              >
-                <div>
-                  <p className="font-semibold text-sm text-[#292524] dark:text-[#FAFAF9] flex items-center gap-1.5">
-                    <Calendar className="w-4 h-4 text-[#C2410C] dark:text-[#FB923C]" />
-                    {slot.slotDate}
-                  </p>
-                  <p className="text-xs text-[#57534E] dark:text-[#A8A29E] flex items-center gap-1.5 mt-1">
-                    <Clock className="w-3.5 h-3.5" />
-                    {slot.startTime} – {slot.endTime}
-                  </p>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span
-                    className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${
-                      slot.isBooked
-                        ? 'bg-[#FEF3C7] dark:bg-[#451A03] text-[#92400E] dark:text-[#FCD34D]'
-                        : 'bg-[#D1FAE5] dark:bg-[#064E3B] text-[#065F46] dark:text-[#6EE7B7]'
-                    }`}
-                  >
-                    {slot.isBooked ? 'Booked' : 'Open'}
-                  </span>
-                  {!slot.isBooked && (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="text-[#991B1B] dark:text-[#FCA5A5] hover:bg-[#FEE2E2] dark:hover:bg-[#450A0A]"
-                      onClick={() => deleteMutation.mutate(slot.id)}
-                      aria-label="Delete slot"
+            {slots.map((slot) => {
+              const activeBooking = activeBookingBySlotId[slot.id];
+              return (
+                <div
+                  key={slot.id}
+                  className="glass-card rounded-xl p-4 flex items-center justify-between gap-2"
+                >
+                  <div>
+                    <p className="font-semibold text-sm text-[#292524] dark:text-[#FAFAF9] flex items-center gap-1.5">
+                      <Calendar className="w-4 h-4 text-[#C2410C] dark:text-[#FB923C]" />
+                      {slot.slotDate}
+                    </p>
+                    <p className="text-xs text-[#57534E] dark:text-[#A8A29E] flex items-center gap-1.5 mt-1">
+                      <Clock className="w-3.5 h-3.5" />
+                      {slot.startTime} – {slot.endTime}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span
+                      className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${
+                        slot.isBooked
+                          ? 'bg-[#FEF3C7] dark:bg-[#451A03] text-[#92400E] dark:text-[#FCD34D]'
+                          : 'bg-[#D1FAE5] dark:bg-[#064E3B] text-[#065F46] dark:text-[#6EE7B7]'
+                      }`}
                     >
-                      <Trash2 className="w-4 h-4" />
-                    </Button>
-                  )}
+                      {slot.isBooked ? 'Booked' : 'Open'}
+                    </span>
+                    {activeBooking && (
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => setChatTarget(activeBooking)}
+                      >
+                        <MessageCircle className="w-3.5 h-3.5" />
+                        Chat
+                      </Button>
+                    )}
+                    {!slot.isBooked && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="text-[#991B1B] dark:text-[#FCA5A5] hover:bg-[#FEE2E2] dark:hover:bg-[#450A0A]"
+                        onClick={() => deleteMutation.mutate(slot.id)}
+                        aria-label="Delete slot"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
+                    )}
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       )}
@@ -292,6 +322,12 @@ export default function ProviderAvailabilityPage() {
           </form>
         </DialogContent>
       </Dialog>
+
+      <BookingChatModal
+        open={Boolean(chatTarget)}
+        onOpenChange={(o) => !o && setChatTarget(null)}
+        booking={chatTarget}
+      />
     </TransitionWrapper>
   );
 }

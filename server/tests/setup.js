@@ -4,6 +4,7 @@ import prisma from '../src/config/prisma.js';
 
 export async function resetDatabase() {
   await prisma.$transaction([
+    prisma.message.deleteMany(),
     prisma.notification.deleteMany(),
     prisma.complaint.deleteMany(),
     prisma.review.deleteMany(),

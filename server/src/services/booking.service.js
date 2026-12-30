@@ -1,6 +1,8 @@
 import prisma from '../config/prisma.js';
 import { AppError, buildPaginationMeta } from '../utils/response.js';
 import { formatSlot, getSlotStartTimestamp } from '../utils/dateTime.js';
+import { sendSms } from './smsService.js';
+import { getIo } from '../config/socket.js';
 
 const ALLOWED_TRANSITIONS = {
   REQUESTED: ['ACCEPTED', 'REJECTED', 'CANCELLED'],
@@ -182,7 +184,7 @@ export async function updateBookingStatus(bookingId, user, { status: targetStatu
   const booking = await prisma.booking.findUnique({
     where: { id: bookingId },
     include: {
-      customer: { select: { id: true, name: true } },
+      customer: { select: { id: true, name: true, phone: true } },
       provider: { include: { user: { select: { id: true, name: true } } } },
       service: { select: { id: true, title: true } },
       slot: true,
@@ -381,6 +383,11 @@ export async function updateBookingStatus(bookingId, user, { status: targetStatu
         return acceptedBooking;
       });
 
+      void sendSms(
+        booking.customer?.phone,
+        `ServeEase: Your booking for ${booking.service.title} with ${booking.provider.user.name} has been ACCEPTED!`
+      );
+
       return formatBooking(updated);
     } catch (err) {
       if (err instanceof AppError) throw err;
@@ -504,5 +511,71 @@ export async function updateBookingStatus(bookingId, user, { status: targetStatu
     return saved;
   });
 
+  if (targetStatus === 'IN_PROGRESS') {
+    void sendSms(
+      booking.customer?.phone,
+      `ServeEase: ${booking.provider.user.name} is on the way / started work for your ${booking.service.title} booking.`
+    );
+  } else if (targetStatus === 'COMPLETED') {
+    void sendSms(
+      booking.customer?.phone,
+      `ServeEase: Your ${booking.service.title} service with ${booking.provider.user.name} is COMPLETED. Pay after service and leave a review!`
+    );
+  }
+
   return formatBooking(updated);
+}
+
+async function assertBookingChatParticipant(bookingId, user) {
+  const booking = await prisma.booking.findUnique({
+    where: { id: bookingId },
+    select: { id: true, customerId: true, providerId: true },
+  });
+
+  if (!booking) {
+    throw new AppError(404, 'BOOKING_NOT_FOUND', 'Booking not found.');
+  }
+
+  const isCustomer = booking.customerId === user.id;
+  const isProvider = Boolean(user.providerProfile && user.providerProfile.id === booking.providerId);
+
+  if (!isCustomer && !isProvider) {
+    throw new AppError(403, 'FORBIDDEN', 'Only the booking customer or assigned provider can access booking chat.');
+  }
+
+  return booking;
+}
+
+export async function listBookingMessages(bookingId, user) {
+  await assertBookingChatParticipant(bookingId, user);
+
+  return prisma.message.findMany({
+    where: { bookingId },
+    orderBy: { createdAt: 'asc' },
+    include: {
+      sender: { select: { id: true, name: true, role: true } },
+    },
+  });
+}
+
+export async function createBookingMessage(bookingId, user, { content }) {
+  await assertBookingChatParticipant(bookingId, user);
+
+  const message = await prisma.message.create({
+    data: {
+      bookingId,
+      senderId: user.id,
+      content: content.trim(),
+    },
+    include: {
+      sender: { select: { id: true, name: true, role: true } },
+    },
+  });
+
+  const io = getIo();
+  if (io) {
+    io.to(`booking_${bookingId}`).emit('receive_message', message);
+  }
+
+  return message;
 }

@@ -40,3 +40,21 @@ export async function updateBookingStatus(req, res, next) {
     next(err);
   }
 }
+
+export async function getBookingMessages(req, res, next) {
+  try {
+    const messages = await bookingService.listBookingMessages(req.params.id, req.user);
+    return sendSuccess(res, messages);
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function postBookingMessage(req, res, next) {
+  try {
+    const message = await bookingService.createBookingMessage(req.params.id, req.user, req.body);
+    return sendSuccess(res, message, 201);
+  } catch (err) {
+    next(err);
+  }
+}
