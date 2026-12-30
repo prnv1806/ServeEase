@@ -11,6 +11,34 @@ import { Dialog, SheetContent } from '../components/ui/Dialog.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import ErrorBanner from '../components/ErrorBanner.jsx';
 
+const CATEGORY_IMAGES = {
+  electric:
+    'https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=1000&q=80',
+  plumb:
+    'https://images.unsplash.com/photo-1585704032915-c3400ca199e7?auto=format&fit=crop&w=1000&q=80',
+  clean:
+    'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=1000&q=80',
+  appliance:
+    'https://images.unsplash.com/photo-1562259929-b4e1fd3aef09?auto=format&fit=crop&w=1000&q=80',
+  carpent:
+    'https://images.unsplash.com/photo-1504148455328-c376907d081c?auto=format&fit=crop&w=1000&q=80',
+  paint:
+    'https://images.unsplash.com/photo-1745665777586-09381ba528d6?auto=format&fit=crop&w=1000&q=80',
+  fallback:
+    'https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=1000&q=80',
+};
+
+function getCategoryImage(slug = '', name = '') {
+  const key = `${slug} ${name}`.toLowerCase();
+  if (key.includes('electric')) return CATEGORY_IMAGES.electric;
+  if (key.includes('plumb')) return CATEGORY_IMAGES.plumb;
+  if (key.includes('clean')) return CATEGORY_IMAGES.clean;
+  if (key.includes('appliance')) return CATEGORY_IMAGES.appliance;
+  if (key.includes('carpent')) return CATEGORY_IMAGES.carpent;
+  if (key.includes('paint')) return CATEGORY_IMAGES.paint;
+  return CATEGORY_IMAGES.fallback;
+}
+
 export default function ProvidersPage() {
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -268,70 +296,87 @@ export default function ProvidersPage() {
               const minServicePrice = provider.services?.length
                 ? Math.min(...provider.services.map((s) => Number(s.price)))
                 : null;
-              const primaryCategory = provider.services?.[0]?.category?.name;
+              const primaryCategoryObj = provider.services?.[0]?.category;
+              const primaryCategory = primaryCategoryObj?.name;
+              const cardBannerImg = getCategoryImage(primaryCategoryObj?.slug, primaryCategory);
 
               return (
                 <div
                   key={provider.id}
-                  className="glass-card rounded-xl p-5 flex flex-col justify-between hover:shadow-lg hover:-translate-y-1 transition-all duration-200"
+                  className="group glass-card rounded-2xl overflow-hidden flex flex-col justify-between hover:shadow-lg hover:-translate-y-1 transition-all duration-200"
                 >
                   <div>
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex items-center gap-3 min-w-0">
-                        <Avatar name={provider.user.name} size="lg" status="online" />
-                        <div className="min-w-0">
-                          <h2 className="text-base font-bold text-[#292524] dark:text-[#FAFAF9] truncate">
-                            {provider.user.name}
-                          </h2>
-                          <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
-                            {primaryCategory && (
-                              <span className="px-2 py-0.5 rounded-full bg-[#FEF3C7] dark:bg-[#3F3A36] text-[#92400E] dark:text-[#FCD34D] text-[11px] font-semibold">
-                                {primaryCategory}
-                              </span>
-                            )}
-                            <span className="text-xs text-[#57534E] dark:text-[#A8A29E] inline-flex items-center gap-1">
-                              <UserCheck className="w-3 h-3 text-[#065F46] dark:text-[#6EE7B7]" />
-                              {provider.experienceYears}y
-                            </span>
-                          </div>
-                        </div>
+                    {/* Full-bleed category spotlight header */}
+                    <div className="relative h-32 overflow-hidden p-4 flex flex-col justify-between">
+                      <div
+                        aria-hidden="true"
+                        className="absolute inset-0 bg-cover bg-center group-hover:scale-105 transition-transform duration-500"
+                        style={{ backgroundImage: `url(${cardBannerImg})` }}
+                      />
+                      <div
+                        aria-hidden="true"
+                        className="absolute inset-0 bg-gradient-to-r from-[#1C1917]/90 via-[#1C1917]/65 to-transparent"
+                      />
+
+                      <div className="relative z-10 flex items-center justify-between gap-2">
+                        {primaryCategory ? (
+                          <span className="px-2.5 py-0.5 rounded-full bg-white/15 backdrop-blur-sm border border-white/20 text-[#FEF3C7] text-[11px] font-semibold">
+                            {primaryCategory}
+                          </span>
+                        ) : (
+                          <span />
+                        )}
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#FEF3C7] text-[#92400E] text-xs font-semibold shadow-sm shrink-0">
+                          <Star className="w-3.5 h-3.5 fill-[#F59E0B] text-[#F59E0B]" />
+                          {Number(provider.averageRating || 0).toFixed(1)} ({provider.totalReviews})
+                        </span>
                       </div>
 
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FEF3C7] dark:bg-[#451A03] text-[#92400E] dark:text-[#FCD34D] text-xs font-semibold border border-[#FDE68A] dark:border-[#78350F] shrink-0">
-                        <Star className="w-3.5 h-3.5 fill-[#F59E0B] text-[#F59E0B] dark:fill-[#FBBF24] dark:text-[#FBBF24]" />
-                        {Number(provider.averageRating || 0).toFixed(1)} ({provider.totalReviews})
-                      </span>
-                    </div>
-
-                    <p className="text-sm text-[#57534E] dark:text-[#A8A29E] mt-3 line-clamp-2 leading-relaxed">
-                      {provider.bio}
-                    </p>
-
-                    <div className="mt-3 flex flex-wrap gap-1.5">
-                      {(provider.serviceAreas || []).slice(0, 3).map((a) => (
-                        <span
-                          key={a}
-                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#FEF3C7]/70 dark:bg-[#3F3A36] text-[#57534E] dark:text-[#A8A29E] text-xs"
-                        >
-                          <MapPin className="w-3 h-3" />
-                          {a}
-                        </span>
-                      ))}
-                    </div>
-
-                    <div className="mt-4 pt-3 border-t border-[#E7E5E4] dark:border-[#44403C] space-y-1">
-                      {(provider.services || []).slice(0, 2).map((s) => (
-                        <div key={s.id} className="flex items-center justify-between text-xs">
-                          <span className="text-[#57534E] dark:text-[#A8A29E] truncate pr-2">{s.title}</span>
-                          <span className="font-semibold text-[#292524] dark:text-[#FAFAF9] shrink-0">
-                            ₹{Number(s.price)}
+                      <div className="relative z-10 flex items-center gap-3 min-w-0">
+                        <Avatar name={provider.user.name} size="md" status="online" />
+                        <div className="min-w-0">
+                          <h2 className="text-base font-bold text-white truncate">
+                            {provider.user.name}
+                          </h2>
+                          <span className="text-xs text-white/85 inline-flex items-center gap-1">
+                            <UserCheck className="w-3 h-3 text-[#6EE7B7]" />
+                            {provider.experienceYears} yrs experience
                           </span>
                         </div>
-                      ))}
+                      </div>
+                    </div>
+
+                    <div className="p-5 pb-0">
+                      <p className="text-sm text-[#57534E] dark:text-[#A8A29E] line-clamp-2 leading-relaxed">
+                        {provider.bio}
+                      </p>
+
+                      <div className="mt-3 flex flex-wrap gap-1.5">
+                        {(provider.serviceAreas || []).slice(0, 3).map((a) => (
+                          <span
+                            key={a}
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#FEF3C7]/70 dark:bg-[#3F3A36] text-[#57534E] dark:text-[#A8A29E] text-xs"
+                          >
+                            <MapPin className="w-3 h-3" />
+                            {a}
+                          </span>
+                        ))}
+                      </div>
+
+                      <div className="mt-4 pt-3 border-t border-[#E7E5E4] dark:border-[#44403C] space-y-1">
+                        {(provider.services || []).slice(0, 2).map((s) => (
+                          <div key={s.id} className="flex items-center justify-between text-xs">
+                            <span className="text-[#57534E] dark:text-[#A8A29E] truncate pr-2">{s.title}</span>
+                            <span className="font-semibold text-[#292524] dark:text-[#FAFAF9] shrink-0">
+                              ₹{Number(s.price)}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
                     </div>
                   </div>
 
-                  <div className="mt-5 pt-3 border-t border-[#E7E5E4] dark:border-[#44403C] flex items-center justify-between">
+                  <div className="m-5 mb-5 mt-4 pt-3 border-t border-[#E7E5E4] dark:border-[#44403C] flex items-center justify-between">
                     <span className="text-xs font-medium text-[#57534E] dark:text-[#A8A29E]">
                       {minServicePrice !== null ? `From ₹${minServicePrice}` : 'Services available'}
                     </span>
